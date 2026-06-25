@@ -1,0 +1,37 @@
+import { Suspense } from 'react'
+import { HomeTopBar } from '@/components/layout/HomeTopBar'
+import { BottomNav } from '@/components/layout/BottomNav'
+import { ListingFormGuardProvider } from '@/components/layout/ListingFormGuardContext'
+import { ListingOverlayProvider } from '@/components/listings/ListingOverlayProvider'
+
+type PublicShellProps = {
+  children: React.ReactNode
+  showBottomNav?: boolean
+}
+
+export function PublicShell({
+  children,
+  showBottomNav = true,
+}: PublicShellProps) {
+  return (
+    <ListingFormGuardProvider>
+      <ListingOverlayProvider>
+        <div className="min-h-dvh bg-surface">
+        <Suspense fallback={<div className="h-[57px] border-b border-surface-border" />}>
+          <HomeTopBar />
+        </Suspense>
+        <div
+          className={`mx-auto max-w-6xl px-4 pt-4 ${
+            showBottomNav
+              ? 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]'
+              : 'pb-[calc(1.5rem+env(safe-area-inset-bottom))]'
+          }`}
+        >
+          {children}
+        </div>
+        {showBottomNav ? <BottomNav /> : null}
+        </div>
+      </ListingOverlayProvider>
+    </ListingFormGuardProvider>
+  )
+}
