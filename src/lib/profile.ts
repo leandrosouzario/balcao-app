@@ -38,7 +38,7 @@ export function canPublishListing(profile: UserProfile | null | undefined) {
 export function getProfileUrl() {
   return (
     process.env.NEXT_PUBLIC_AUTH_PROFILE_URL ??
-    'https://pc.leandrosouza.info/perfil'
+    'https://auth.leandrosouza.info/perfil'
   )
 }
 
