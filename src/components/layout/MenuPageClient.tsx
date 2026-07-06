@@ -10,6 +10,7 @@ import {
   LogOut,
   Package,
   ShoppingBag,
+  UserCircle,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { ThemeToggleRow } from '@/components/theme/ThemeToggleRow'
@@ -36,7 +37,15 @@ export function MenuPageClient({ isLoggedIn }: MenuPageClientProps) {
     router.push('/')
   }
 
+  const profileUrl = process.env.NEXT_PUBLIC_AUTH_PROFILE_URL ?? 'https://auth.leandrosouza.info/perfil'
+
   const items: MenuItem[] = [
+    {
+      label: 'Perfil',
+      href: profileUrl,
+      icon: UserCircle,
+      disabled: !isLoggedIn,
+    },
     {
       label: 'Meus anúncios',
       href: '/meus-anuncios',
