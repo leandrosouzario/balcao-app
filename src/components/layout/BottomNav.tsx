@@ -7,16 +7,20 @@ import {
   Search,
   PlusCircle,
   MessageCircle,
+  UserCircle,
   Menu,
 } from 'lucide-react'
 import { useOptionalListingFormGuard } from '@/components/layout/ListingFormGuardContext'
 
+const AUTH_PROFILE_URL = process.env.NEXT_PUBLIC_AUTH_PROFILE_URL ?? 'https://auth.leandrosouza.info/perfil'
+
 const NAV_ITEMS = [
-  { href: '/', label: 'Início', icon: Home, disabled: false },
-  { href: '/buscar', label: 'Buscar', icon: Search, disabled: false },
-  { href: '/anunciar', label: 'Anunciar', icon: PlusCircle, disabled: false },
-  { href: '', label: 'Chat', icon: MessageCircle, disabled: true },
-  { href: '/menu', label: 'Menu', icon: Menu, disabled: false },
+  { href: '/', label: 'Início', icon: Home, disabled: false, external: false },
+  { href: '/buscar', label: 'Buscar', icon: Search, disabled: false, external: false },
+  { href: '/anunciar', label: 'Anunciar', icon: PlusCircle, disabled: false, external: false },
+  { href: '', label: 'Chat', icon: MessageCircle, disabled: true, external: false },
+  { href: AUTH_PROFILE_URL, label: 'Perfil', icon: UserCircle, disabled: false, external: true },
+  { href: '/menu', label: 'Menu', icon: Menu, disabled: false, external: false },
 ] as const
 
 const LEAVE_FORM_MESSAGE =
@@ -72,6 +76,19 @@ export function BottomNav() {
                 <Icon className="h-5 w-5" strokeWidth={1.75} />
                 <span className="text-[10px] font-medium">{item.label}</span>
               </span>
+            )
+          }
+
+          if (item.external) {
+            return (
+              <a
+                key={item.label}
+                href={item.href}
+                className="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 transition text-fg-muted hover:text-fg-muted"
+              >
+                <Icon className="h-5 w-5" strokeWidth={1.75} />
+                <span className="text-[10px] font-medium">{item.label}</span>
+              </a>
             )
           }
 
