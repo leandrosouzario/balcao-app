@@ -41,7 +41,7 @@ export function ListingListRow({ listing }: ListingListRowProps) {
           />
         </div>
       </ListingOpenLink>
-      <div className="absolute right-2 top-1/2 -translate-y-1/2">
+      <div className="absolute right-2 top-1/2 z-10 -translate-y-1/2">
         <FavoriteButton listingId={listing.id} ownerId={listing.user_id} />
       </div>
     </div>

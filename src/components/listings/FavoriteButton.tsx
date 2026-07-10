@@ -48,7 +48,7 @@ export function FavoriteButton({
       onClick={handleClick}
       aria-label={favorited ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
       aria-pressed={favorited}
-      className={`inline-flex ${buttonSize} shrink-0 items-center justify-center rounded-full bg-overlay/50 text-white backdrop-blur-sm transition hover:bg-overlay/70 ${className}`}
+      className={`inline-flex ${buttonSize} shrink-0 items-center justify-center rounded-full bg-black/55 text-white shadow-sm ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-black/70 ${className}`}
     >
       <Heart
         className={`${iconSize} ${favorited ? 'fill-accent text-accent' : ''}`}

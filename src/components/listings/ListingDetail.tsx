@@ -35,7 +35,7 @@ export function ListingDetail({ listing, mode, returnTo, onBack }: ListingDetail
           listingId={listing.id}
           ownerId={listing.user_id}
           size="md"
-          className="bg-surface-raised text-fg-muted ring-1 ring-surface-border hover:bg-surface"
+          className="!bg-surface-raised !text-accent !ring-surface-border hover:!bg-surface"
         />
       </div>
 
