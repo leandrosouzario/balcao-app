@@ -9,6 +9,7 @@
     "start": "next start -p 3030",
     "lint": "eslint src --ext .ts,.tsx",
     "test:supabase": "node scripts/test-supabase.mjs",
+    "migrate": "node scripts/run-migration.mjs",
     "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "autoprefixer": "^10.4.14",
     "eslint": "^8.50.0",
     "eslint-config-next": "^14.0.0",
+    "pg": "^8.16.0",
     "postcss": "^8.4.27",
     "tailwindcss": "^3.3.3",
     "typescript": "^5.8.3"

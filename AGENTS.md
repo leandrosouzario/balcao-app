@@ -9,6 +9,7 @@ Marketplace interno (estilo OLX) para compra e venda entre usuários do ecossist
 - Detalhe de anúncio (`/[id]`)
 - Publicar anúncio (`/anunciar`) — requer auth
 - Meus anúncios (`/meus-anuncios`) — requer auth
+- Favoritos (`/favoritos`) — requer auth
 - Menu, ajuda, sobre, notificações (`/menu`)
 - Localização do usuário (`/localizacao`)
 
@@ -27,6 +28,7 @@ src/
     [id]/           # detalhe de anúncio
     anunciar/       # formulário de publicação (requer auth)
     meus-anuncios/  # listagem do usuário (requer auth)
+    favoritos/      # anúncios salvos (requer auth)
     api/listings/   # route handler de busca
     layout.tsx      # root layout com metadata PWA + ThemeProvider
     manifest.ts     # Web App Manifest
@@ -51,7 +53,7 @@ src/
     pwa-icons.ts
   types/
     database.ts     # BcListing, BcOrganization, ListingStatus
-  middleware.ts     # protege /anunciar e /meus-anuncios
+  middleware.ts     # protege /anunciar, /meus-anuncios e /favoritos
 scripts/
   generate-icons.mjs
 supabase/
@@ -68,6 +70,7 @@ Tabelas no schema `public`, prefixo `bc_`:
 |---|---|
 | `bc_organizations` | Escopos/tenants (MVP usa registro padrão "Comunidade Aberta") |
 | `bc_listings` | Anúncios do marketplace |
+| `bc_listing_favorites` | Anúncios salvos por usuário (favoritos) |
 
 Tabelas compartilhadas (não modificar aqui):
 
@@ -85,6 +88,7 @@ Tabelas compartilhadas (não modificar aqui):
 005_bc_search_unaccent.sql
 006_bc_listings_location.sql
 007_profiles_preferences.sql
+008_bc_listing_favorites.sql
 ```
 
 ## Autenticação
@@ -112,7 +116,7 @@ Tabelas compartilhadas (não modificar aqui):
 - TypeScript obrigatório. Sem `.js`/`.jsx` fora de configs.
 - Novas tabelas Supabase: prefixo `bc_`, migration SQL em `supabase/migrations/`.
 - Rotas públicas podem ser acessadas sem sessão (feed, detalhe, busca).
-- Rotas protegidas (`/anunciar`, `/meus-anuncios`) usam `requireUser()`.
+- Rotas protegidas (`/anunciar`, `/meus-anuncios`, `/favoritos`) usam `requireUser()`.
 - Imports com alias `@/`; Server Components por padrão.
 - Upload de imagens: bucket `bc-listing-images` via `src/lib/storage.ts`.
 

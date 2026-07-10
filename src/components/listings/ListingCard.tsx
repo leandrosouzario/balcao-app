@@ -2,6 +2,7 @@
 
 import { ListingImage } from '@/components/listings/ListingImage'
 import { ListingOpenLink } from '@/components/listings/ListingOpenLink'
+import { FavoriteButton } from '@/components/listings/FavoriteButton'
 import { ListingLocationLine } from '@/components/listings/ListingLocationLine'
 import { formatPrice } from '@/lib/format'
 import { LISTING_CATEGORIES } from '@/features/listings/constants'
@@ -31,6 +32,9 @@ export function ListingCard({ listing }: ListingCardProps) {
           alt={listing.title}
           className="h-full w-full object-cover"
         />
+        <div className="absolute right-2 top-2">
+          <FavoriteButton listingId={listing.id} ownerId={listing.user_id} />
+        </div>
         {categoryLabel ? (
           <span className="absolute left-2 top-2 rounded-full bg-overlay/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
             {categoryLabel}

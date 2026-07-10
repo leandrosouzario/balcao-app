@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { buildLoginRedirectUrl } from '@/lib/auth-redirect'
 import { getCookieOptions } from './cookie-options'
 
-const PROTECTED_PREFIXES = ['/anunciar', '/meus-anuncios']
+const PROTECTED_PREFIXES = ['/anunciar', '/meus-anuncios', '/favoritos']
 
 function isProtectedPath(pathname: string) {
   return PROTECTED_PREFIXES.some(

@@ -1,10 +1,16 @@
 import { MessageCircle } from 'lucide-react'
 import { ImageCarousel } from '@/components/listings/ImageCarousel'
 import { ListingBackButton } from '@/components/listings/ListingBackButton'
+import { FavoriteButton } from '@/components/listings/FavoriteButton'
 import { ListingLocationLine } from '@/components/listings/ListingLocationLine'
 import { LISTING_CATEGORIES } from '@/features/listings/constants'
 import { formatDate, formatPrice } from '@/lib/format'
-import type { BcListing } from '@/types/database'
+import type { BcListing, ListingStatus } from '@/types/database'
+
+const STATUS_LABELS: Record<Exclude<ListingStatus, 'active'>, string> = {
+  paused: 'Indisponível',
+  sold: 'Vendido',
+}
 
 type ListingDetailProps = {
   listing: BcListing
@@ -23,7 +29,15 @@ export function ListingDetail({ listing, mode, returnTo, onBack }: ListingDetail
 
   return (
     <div className="mx-auto max-w-lg space-y-5">
-      <ListingBackButton mode={mode} returnTo={returnTo} onBack={onBack} />
+      <div className="flex items-center justify-between gap-3">
+        <ListingBackButton mode={mode} returnTo={returnTo} onBack={onBack} />
+        <FavoriteButton
+          listingId={listing.id}
+          ownerId={listing.user_id}
+          size="md"
+          className="bg-surface-raised text-fg-muted ring-1 ring-surface-border hover:bg-surface"
+        />
+      </div>
 
       <ImageCarousel images={listing.images} alt={listing.title} />
 
@@ -32,6 +46,11 @@ export function ListingDetail({ listing, mode, returnTo, onBack }: ListingDetail
           {categoryLabel ? (
             <span className="rounded-full bg-surface-raised px-2.5 py-1 text-xs font-medium text-fg-muted ring-1 ring-surface-border">
               {categoryLabel}
+            </span>
+          ) : null}
+          {listing.status !== 'active' ? (
+            <span className="rounded-full bg-fg-subtle/15 px-2.5 py-1 text-xs font-medium text-fg-muted ring-1 ring-fg-subtle/30">
+              {STATUS_LABELS[listing.status]}
             </span>
           ) : null}
           <span className="text-xs text-fg-muted">

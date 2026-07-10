@@ -1,7 +1,10 @@
 import { notFound } from 'next/navigation'
 import { PublicShell } from '@/components/layout/PublicShell'
 import { ListingDetail } from '@/components/listings/ListingDetail'
-import { getListingById } from '@/features/listings/queries'
+import {
+  getListingById,
+  getViewableListingById,
+} from '@/features/listings/queries'
 import { parseReturnTo } from '@/features/listings/search-params'
 import type { Metadata } from 'next'
 
@@ -37,7 +40,7 @@ export default async function ListingDetailPage({
 }: ListingPageProps) {
   const { id } = await params
   const query = await searchParams
-  const listing = await getListingById(id)
+  const listing = await getViewableListingById(id)
 
   if (!listing) {
     notFound()

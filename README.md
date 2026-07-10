@@ -53,6 +53,7 @@ Execute no Supabase Studio → SQL Editor, nesta ordem:
 4. `supabase/migrations/005_bc_search_unaccent.sql`
 5. `supabase/migrations/006_bc_listings_location.sql`
 6. `supabase/migrations/007_profiles_preferences.sql`
+7. `supabase/migrations/008_bc_listing_favorites.sql`
 
 ## Variáveis de ambiente
 
