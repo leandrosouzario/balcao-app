@@ -37,7 +37,7 @@ const PROMO_SLIDES = [
   },
   {
     id: 7,
-    title: 'Chat em breve',
+    title: 'Chat integrado',
     subtitle: 'Negocie direto pelo app',
     gradient: 'from-zinc-600/80 to-zinc-500/80',
   },

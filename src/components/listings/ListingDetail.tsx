@@ -1,7 +1,7 @@
-import { MessageCircle } from 'lucide-react'
 import { ImageCarousel } from '@/components/listings/ImageCarousel'
 import { ListingBackButton } from '@/components/listings/ListingBackButton'
 import { FavoriteButton } from '@/components/listings/FavoriteButton'
+import { StartChatButton } from '@/components/chat/StartChatButton'
 import { ListingLocationLine } from '@/components/listings/ListingLocationLine'
 import { LISTING_CATEGORIES } from '@/features/listings/constants'
 import { formatDate, formatPrice } from '@/lib/format'
@@ -82,14 +82,11 @@ export function ListingDetail({ listing, mode, returnTo, onBack }: ListingDetail
         </section>
       ) : null}
 
-      <button
-        type="button"
-        disabled
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent/20 px-4 py-3.5 text-sm font-medium text-accent ring-1 ring-accent/30"
-      >
-        <MessageCircle className="h-4 w-4" aria-hidden="true" />
-        Tenho Interesse (Chat em breve)
-      </button>
+      <StartChatButton
+        listingId={listing.id}
+        ownerId={listing.user_id}
+        listingStatus={listing.status}
+      />
     </div>
   )
 }

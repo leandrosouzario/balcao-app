@@ -10,6 +10,7 @@ Marketplace interno (estilo OLX) para compra e venda entre usuários do ecossist
 - Publicar anúncio (`/anunciar`) — requer auth
 - Meus anúncios (`/meus-anuncios`) — requer auth
 - Favoritos (`/favoritos`) — requer auth
+- Chat (`/chat`) — requer auth; mensagens em tempo real
 - Menu, ajuda, sobre, notificações (`/menu`)
 - Localização do usuário (`/localizacao`)
 
@@ -29,6 +30,7 @@ src/
     anunciar/       # formulário de publicação (requer auth)
     meus-anuncios/  # listagem do usuário (requer auth)
     favoritos/      # anúncios salvos (requer auth)
+    chat/           # inbox e threads de mensagens (requer auth)
     api/listings/   # route handler de busca
     layout.tsx      # root layout com metadata PWA + ThemeProvider
     manifest.ts     # Web App Manifest
@@ -53,7 +55,7 @@ src/
     pwa-icons.ts
   types/
     database.ts     # BcListing, BcOrganization, ListingStatus
-  middleware.ts     # protege /anunciar, /meus-anuncios e /favoritos
+  middleware.ts     # protege /anunciar, /meus-anuncios, /favoritos e /chat
 scripts/
   generate-icons.mjs
 supabase/
@@ -71,6 +73,9 @@ Tabelas no schema `public`, prefixo `bc_`:
 | `bc_organizations` | Escopos/tenants (MVP usa registro padrão "Comunidade Aberta") |
 | `bc_listings` | Anúncios do marketplace |
 | `bc_listing_favorites` | Anúncios salvos por usuário (favoritos) |
+| `bc_conversations` | Threads de chat (1 por anúncio + comprador) |
+| `bc_messages` | Mensagens de texto/imagem |
+| `bc_conversation_reads` | Cursor de leitura / não lidas |
 
 Tabelas compartilhadas (não modificar aqui):
 
@@ -89,6 +94,8 @@ Tabelas compartilhadas (não modificar aqui):
 006_bc_listings_location.sql
 007_profiles_preferences.sql
 008_bc_listing_favorites.sql
+009_bc_chat.sql
+010_bc_chat_images_storage.sql
 ```
 
 ## Autenticação
@@ -116,9 +123,10 @@ Tabelas compartilhadas (não modificar aqui):
 - TypeScript obrigatório. Sem `.js`/`.jsx` fora de configs.
 - Novas tabelas Supabase: prefixo `bc_`, migration SQL em `supabase/migrations/`.
 - Rotas públicas podem ser acessadas sem sessão (feed, detalhe, busca).
-- Rotas protegidas (`/anunciar`, `/meus-anuncios`, `/favoritos`) usam `requireUser()`.
+- Rotas protegidas (`/anunciar`, `/meus-anuncios`, `/favoritos`, `/chat`) usam `requireUser()`.
 - Imports com alias `@/`; Server Components por padrão.
-- Upload de imagens: bucket `bc-listing-images` via `src/lib/storage.ts`.
+- Upload de imagens de anúncio: bucket `bc-listing-images` via `src/lib/storage.ts`.
+- Upload de imagens de chat: bucket `bc-chat-images` via `src/lib/chat-storage.ts`.
 
 ## Deploy
 

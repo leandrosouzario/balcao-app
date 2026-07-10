@@ -4,6 +4,7 @@ import { BottomNav } from '@/components/layout/BottomNav'
 import { ListingFormGuardProvider } from '@/components/layout/ListingFormGuardContext'
 import { ListingOverlayProvider } from '@/components/listings/ListingOverlayProvider'
 import { FavoritesProvider } from '@/components/favorites/FavoritesProvider'
+import { ChatProvider } from '@/components/chat/ChatProvider'
 
 type PublicShellProps = {
   children: React.ReactNode
@@ -17,6 +18,7 @@ export function PublicShell({
   return (
     <ListingFormGuardProvider>
       <FavoritesProvider>
+        <ChatProvider>
         <ListingOverlayProvider>
         <div className="min-h-dvh bg-surface">
         <Suspense fallback={<div className="h-[57px] border-b border-surface-border" />}>
@@ -34,6 +36,7 @@ export function PublicShell({
         {showBottomNav ? <BottomNav /> : null}
         </div>
         </ListingOverlayProvider>
+        </ChatProvider>
       </FavoritesProvider>
     </ListingFormGuardProvider>
   )

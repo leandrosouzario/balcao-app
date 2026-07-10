@@ -11,6 +11,7 @@ import {
   Menu,
 } from 'lucide-react'
 import { useOptionalListingFormGuard } from '@/components/layout/ListingFormGuardContext'
+import { useOptionalChat } from '@/components/chat/ChatProvider'
 
 const AUTH_PROFILE_URL = process.env.NEXT_PUBLIC_AUTH_PROFILE_URL ?? 'https://auth.leandrosouza.info/perfil'
 
@@ -18,7 +19,7 @@ const NAV_ITEMS = [
   { href: '/', label: 'Início', icon: Home, disabled: false, external: false },
   { href: '/buscar', label: 'Buscar', icon: Search, disabled: false, external: false },
   { href: '/anunciar', label: 'Anunciar', icon: PlusCircle, disabled: false, external: false },
-  { href: '', label: 'Chat', icon: MessageCircle, disabled: true, external: false },
+  { href: '/chat', label: 'Chat', icon: MessageCircle, disabled: false, external: false },
   { href: AUTH_PROFILE_URL, label: 'Perfil', icon: UserCircle, disabled: false, external: true },
   { href: '/menu', label: 'Menu', icon: Menu, disabled: false, external: false },
 ] as const
@@ -39,6 +40,8 @@ export function BottomNav() {
   const pathname = usePathname()
   const router = useRouter()
   const formGuard = useOptionalListingFormGuard()
+  const chat = useOptionalChat()
+  const unreadCount = chat?.unreadCount ?? 0
 
   function handleNavigate(event: React.MouseEvent, href: string, active: boolean) {
     if (active) return
@@ -97,11 +100,18 @@ export function BottomNav() {
               key={item.href}
               href={item.href}
               onClick={(event) => handleNavigate(event, item.href, active)}
-              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 transition ${
+              className={`relative flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 transition ${
                 active ? 'text-accent' : 'text-fg-muted hover:text-fg-muted'
               }`}
             >
-              <Icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
+              <span className="relative">
+                <Icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
+                {item.href === '/chat' && unreadCount > 0 ? (
+                  <span className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold text-white">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                ) : null}
+              </span>
               <span className="text-[10px] font-medium">{item.label}</span>
             </Link>
           )
