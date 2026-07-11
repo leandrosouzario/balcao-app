@@ -3,30 +3,11 @@
 import Link from 'next/link'
 import { MessageCircle } from 'lucide-react'
 import { ListingImage } from '@/components/listings/ListingImage'
-import { formatPrice } from '@/lib/format'
+import { formatChatInboxTime } from '@/lib/format'
 import type { ConversationPreview } from '@/types/database'
 
 type ChatInboxListProps = {
   conversations: ConversationPreview[]
-}
-
-function formatPreviewTime(value: string | undefined) {
-  if (!value) return ''
-  const date = new Date(value)
-  const now = new Date()
-  const isToday = date.toDateString() === now.toDateString()
-
-  if (isToday) {
-    return date.toLocaleTimeString('pt-BR', {
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  }
-
-  return date.toLocaleDateString('pt-BR', {
-    day: '2-digit',
-    month: 'short',
-  })
 }
 
 function getPreviewText(conversation: ConversationPreview) {
@@ -61,7 +42,9 @@ export function ChatInboxList({ conversations }: ChatInboxListProps) {
       {conversations.map((conversation) => {
         const cover = conversation.listing.images[0] ?? null
         const preview = getPreviewText(conversation)
-        const time = formatPreviewTime(conversation.last_message?.created_at)
+        const time = conversation.last_message?.created_at
+          ? formatChatInboxTime(conversation.last_message.created_at)
+          : ''
 
         return (
           <Link
@@ -78,15 +61,15 @@ export function ChatInboxList({ conversations }: ChatInboxListProps) {
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-2">
-                <p className="truncate text-sm font-medium text-fg">
-                  {conversation.listing.title}
+                <p className="truncate text-sm font-semibold text-fg">
+                  {conversation.other_user_display_name}
                 </p>
                 {time ? (
                   <span className="shrink-0 text-[10px] text-fg-subtle">{time}</span>
                 ) : null}
               </div>
-              <p className="text-xs font-medium text-fg-muted">
-                {formatPrice(conversation.listing.price)}
+              <p className="truncate text-xs text-fg-muted">
+                {conversation.listing.title}
               </p>
               <div className="mt-1 flex items-center justify-between gap-2">
                 <p className="truncate text-sm text-fg-muted">{preview}</p>
