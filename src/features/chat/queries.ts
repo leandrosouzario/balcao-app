@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { getOptionalUser } from '@/lib/auth'
 import { CHAT_MESSAGES_PAGE_SIZE } from '@/features/chat/constants'
+import { resolveProfileDisplayName } from '@/features/chat/display-name'
 import type {
   BcConversation,
   BcListing,
@@ -148,6 +149,25 @@ export async function getConversationPreviews(): Promise<ConversationPreview[]> 
     (reads ?? []).map((read) => [read.conversation_id, read.last_read_at as string])
   )
 
+  const otherUserIds = [
+    ...new Set(
+      (conversations as BcConversation[]).map((conversation) =>
+        conversation.buyer_id === user.id
+          ? conversation.seller_id
+          : conversation.buyer_id
+      )
+    ),
+  ]
+
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, display_name, email')
+    .in('id', otherUserIds)
+
+  const profilesById = new Map(
+    (profiles ?? []).map((profile) => [profile.id, profile])
+  )
+
   const previews: ConversationPreview[] = []
 
   for (const conversation of conversations as BcConversation[]) {
@@ -179,6 +199,13 @@ export async function getConversationPreviews(): Promise<ConversationPreview[]> 
         conversation.buyer_id === user.id
           ? conversation.seller_id
           : conversation.buyer_id,
+      other_user_display_name: resolveProfileDisplayName(
+        profilesById.get(
+          conversation.buyer_id === user.id
+            ? conversation.seller_id
+            : conversation.buyer_id
+        )
+      ),
     })
   }
 
