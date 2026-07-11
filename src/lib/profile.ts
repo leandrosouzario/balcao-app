@@ -1,6 +1,16 @@
 export const PROFILE_FIELDS =
   'id, email, display_name, avatar_url, phone, country_code, state_code, city_ibge_code, city_name, preferences, updated_at'
 
+/** Campos públicos de perfil — únicos permitidos em queries de terceiros. */
+export const PUBLIC_PROFILE_FIELDS = 'id, display_name, avatar_url, created_at'
+
+export type PublicUserProfile = {
+  id: string
+  display_name: string | null
+  avatar_url: string | null
+  created_at: string
+}
+
 export type UserProfile = {
   id: string
   email: string

@@ -8,7 +8,7 @@ export default async function ChatInboxPage() {
   const conversations = await getConversationPreviews()
 
   return (
-    <PublicShell>
+    <PublicShell showTopBar={false}>
       <div className="mx-auto max-w-lg space-y-4">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Chat</h1>

@@ -56,6 +56,7 @@ Execute no Supabase Studio → SQL Editor, nesta ordem:
 7. `supabase/migrations/008_bc_listing_favorites.sql`
 8. `supabase/migrations/009_bc_chat.sql`
 9. `supabase/migrations/010_bc_chat_images_storage.sql`
+10. `supabase/migrations/011_bc_profiles_public_read.sql`
 
 ## Variáveis de ambiente
 

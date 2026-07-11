@@ -1,12 +1,38 @@
 import { createClient } from '@/lib/supabase/server'
 import { getOptionalUser } from '@/lib/auth'
 import { CHAT_MESSAGES_PAGE_SIZE } from '@/features/chat/constants'
+import { resolveProfileDisplayName } from '@/features/chat/display-name'
+import { PUBLIC_PROFILE_FIELDS, type PublicUserProfile } from '@/lib/profile'
 import type {
   BcConversation,
   BcListing,
   BcMessage,
   ConversationPreview,
 } from '@/types/database'
+
+function getOtherUserId(conversation: BcConversation, currentUserId: string) {
+  return conversation.buyer_id === currentUserId
+    ? conversation.seller_id
+    : conversation.buyer_id
+}
+
+async function getPublicProfileById(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string
+): Promise<PublicUserProfile | null> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select(PUBLIC_PROFILE_FIELDS)
+    .eq('id', userId)
+    .maybeSingle()
+
+  if (error) {
+    console.error('[getPublicProfileById]', error.message)
+    return null
+  }
+
+  return (data as PublicUserProfile | null) ?? null
+}
 
 export async function getConversationById(
   conversationId: string
@@ -31,11 +57,14 @@ export async function getConversationById(
 export async function getConversationWithListing(conversationId: string): Promise<{
   conversation: BcConversation
   listing: BcListing
+  otherParticipant: PublicUserProfile
 } | null> {
+  const { supabase, user } = await getOptionalUser()
+  if (!user) return null
+
   const conversation = await getConversationById(conversationId)
   if (!conversation) return null
 
-  const supabase = await createClient()
   const { data: listing, error } = await supabase
     .from('bc_listings')
     .select('*')
@@ -47,9 +76,19 @@ export async function getConversationWithListing(conversationId: string): Promis
     return null
   }
 
+  const otherUserId = getOtherUserId(conversation, user.id)
+  const otherProfile =
+    (await getPublicProfileById(supabase, otherUserId)) ?? {
+      id: otherUserId,
+      display_name: null,
+      avatar_url: null,
+      created_at: conversation.created_at,
+    }
+
   return {
     conversation,
     listing: listing as BcListing,
+    otherParticipant: otherProfile,
   }
 }
 
@@ -148,6 +187,23 @@ export async function getConversationPreviews(): Promise<ConversationPreview[]> 
     (reads ?? []).map((read) => [read.conversation_id, read.last_read_at as string])
   )
 
+  const otherUserIds = [
+    ...new Set(
+      (conversations as BcConversation[]).map((conversation) =>
+        getOtherUserId(conversation, user.id)
+      )
+    ),
+  ]
+
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select(PUBLIC_PROFILE_FIELDS)
+    .in('id', otherUserIds)
+
+  const profilesById = new Map(
+    (profiles ?? []).map((profile) => [profile.id, profile as PublicUserProfile])
+  )
+
   const previews: ConversationPreview[] = []
 
   for (const conversation of conversations as BcConversation[]) {
@@ -175,10 +231,10 @@ export async function getConversationPreviews(): Promise<ConversationPreview[]> 
       listing: listing as ConversationPreview['listing'],
       last_message: lastMessage,
       unread_count: unreadCount,
-      other_user_id:
-        conversation.buyer_id === user.id
-          ? conversation.seller_id
-          : conversation.buyer_id,
+      other_user_id: getOtherUserId(conversation, user.id),
+      other_user_display_name: resolveProfileDisplayName(
+        profilesById.get(getOtherUserId(conversation, user.id))
+      ),
     })
   }
 

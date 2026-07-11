@@ -96,6 +96,7 @@ Tabelas compartilhadas (não modificar aqui):
 008_bc_listing_favorites.sql
 009_bc_chat.sql
 010_bc_chat_images_storage.sql
+011_bc_profiles_public_read.sql
 ```
 
 ## Autenticação

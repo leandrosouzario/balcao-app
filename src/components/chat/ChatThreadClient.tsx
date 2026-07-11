@@ -1,13 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { markConversationAsRead } from '@/features/chat/actions'
 import { ChatComposer } from '@/components/chat/ChatComposer'
 import { ChatListingHeader } from '@/components/chat/ChatListingHeader'
 import { ChatMessageBubble } from '@/components/chat/ChatMessageBubble'
+import { ChatParticipantHeader } from '@/components/chat/ChatParticipantHeader'
 import {
   dispatchChatUpdated,
   useOptionalChat,
@@ -19,6 +18,11 @@ type ChatThreadClientProps = {
   listing: Pick<BcListing, 'id' | 'title' | 'price' | 'images' | 'status'>
   initialMessages: BcMessage[]
   currentUserId: string
+  otherParticipant: {
+    displayName: string
+    avatarUrl: string | null
+    memberSince: string
+  }
 }
 
 export function ChatThreadClient({
@@ -26,6 +30,7 @@ export function ChatThreadClient({
   listing,
   initialMessages,
   currentUserId,
+  otherParticipant,
 }: ChatThreadClientProps) {
   const chat = useOptionalChat()
   const [messages, setMessages] = useState(initialMessages)
@@ -84,21 +89,17 @@ export function ChatThreadClient({
   }, [conversationId, currentUserId, chat])
 
   return (
-    <div className="flex min-h-[calc(100dvh-8rem)] flex-col">
-      <div className="mb-3 flex items-center gap-2">
-        <Link
-          href="/chat"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-surface-raised text-fg ring-1 ring-surface-border"
-          aria-label="Voltar para conversas"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </Link>
-        <h1 className="text-base font-semibold text-fg">Conversa</h1>
+    <div className="flex h-[calc(100dvh-4.5rem-env(safe-area-inset-bottom))] flex-col">
+      <div className="sticky top-0 z-10 -mx-4 space-y-3 bg-surface px-4 pb-3 pt-1">
+        <ChatParticipantHeader
+          displayName={otherParticipant.displayName}
+          avatarUrl={otherParticipant.avatarUrl}
+          memberSince={otherParticipant.memberSince}
+        />
+        <ChatListingHeader listing={listing} />
       </div>
 
-      <ChatListingHeader listing={listing} />
-
-      <div className="mt-4 flex-1 space-y-3 overflow-y-auto pb-4">
+      <div className="flex-1 space-y-3 overflow-y-auto pb-4">
         {messages.length === 0 ? (
           <p className="py-8 text-center text-sm text-fg-muted">
             Envie a primeira mensagem para iniciar a conversa.
@@ -115,7 +116,7 @@ export function ChatThreadClient({
         <div ref={bottomRef} />
       </div>
 
-      <div className="sticky bottom-0 -mx-4">
+      <div className="sticky bottom-0 -mx-4 bg-surface px-4">
         <ChatComposer conversationId={conversationId} />
       </div>
     </div>
