@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { getOptionalUser } from '@/lib/auth'
 import type { ListingSearchFilters } from '@/features/listings/search-params'
 import type { LocationFilter } from '@/lib/location'
 import type { BcListing } from '@/types/database'
@@ -64,6 +65,25 @@ export async function getListingById(id: string): Promise<BcListing | null> {
   }
 
   return data as BcListing
+}
+
+export async function getViewableListingById(
+  id: string
+): Promise<BcListing | null> {
+  const { supabase } = await getOptionalUser()
+
+  const { data, error } = await supabase
+    .from('bc_listings')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle()
+
+  if (error) {
+    console.error('[getViewableListingById]', error.message)
+    return null
+  }
+
+  return (data as BcListing | null) ?? null
 }
 
 export async function getMyListings(): Promise<BcListing[]> {

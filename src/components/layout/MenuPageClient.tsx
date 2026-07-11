@@ -54,8 +54,9 @@ export function MenuPageClient({ isLoggedIn }: MenuPageClientProps) {
     },
     {
       label: 'Favoritos',
+      href: '/favoritos',
       icon: Heart,
-      disabled: true,
+      disabled: !isLoggedIn,
     },
     {
       label: 'Minhas compras',

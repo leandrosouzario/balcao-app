@@ -37,3 +37,13 @@ export type BcListingInsert = Omit<
 export type BcListingUpdate = Partial<
   Omit<BcListing, 'id' | 'user_id' | 'created_at'>
 >
+
+export type BcListingFavorite = {
+  user_id: string
+  listing_id: string
+  created_at: string
+}
+
+export type FavoriteListing = BcListing & {
+  favorited_at: string
+}
