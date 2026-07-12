@@ -56,6 +56,9 @@ Execute no Supabase Studio → SQL Editor, nesta ordem:
 7. `supabase/migrations/008_bc_listing_favorites.sql`
 8. `supabase/migrations/009_bc_chat.sql`
 9. `supabase/migrations/010_bc_chat_images_storage.sql`
+10. `supabase/migrations/011_bc_profiles_public_read.sql`
+
+A migration `011` é **obrigatória para o chat** exibir nomes e avatares de interlocutores. Adiciona política RLS em `public.profiles` para leitura por usuários autenticados; as queries do app limitam-se aos campos públicos (`id`, `display_name`, `avatar_url`, `created_at`).
 
 ## Variáveis de ambiente
 
@@ -77,29 +80,39 @@ src/
     [id]/           # detalhe de anúncio
     anunciar/       # publicar anúncio (requer auth)
     meus-anuncios/  # gerenciar anúncios (requer auth)
+    favoritos/      # anúncios salvos (requer auth)
+    chat/           # inbox e threads de mensagens (requer auth)
     api/listings/   # route handler de busca
     layout.tsx / manifest.ts
   components/
+    chat/           # inbox, thread, composer, header do participante
+    favorites/      # coração e listagem de favoritos
     home/           # HomeTopBar, HomeSearchBar, HomeCategoryRow, PromoCarousel
-    layout/         # PublicShell, PublicHeader, BottomNav, MenuPageClient
+    layout/         # PublicShell, BottomNav, MenuPageClient
     listings/       # ListingCard, ListingDetail, ListingForm, ImageCarousel
     search/         # SearchPageClient, SearchResultsList
     theme/          # ThemeProvider, ThemeToggleRow
+    ui/             # EmptyState, ProfileAvatar, EmptyImagePlaceholder
   features/
+    chat/           # queries, actions, display-name, validation
+    favorites/      # queries, actions
     listings/       # queries, actions, validation, search-params, constants
     profile/        # queries, actions
   lib/
     auth.ts / auth-redirect.ts
-    profile.ts / storage.ts / location*.ts
+    profile.ts      # campos próprios e PUBLIC_PROFILE_FIELDS (terceiros)
+    storage.ts      # imagens de anúncio (bc-listing-images)
+    chat-storage.ts # imagens de chat (bc-chat-images)
+    image-compress.ts
     supabase/
   types/
-    database.ts     # BcListing, BcOrganization
+    database.ts     # BcListing, BcConversation, BcMessage, etc.
   middleware.ts
 scripts/
   generate-icons.mjs
   test-supabase.mjs
 supabase/
-  migrations/       # SQLs das tabelas bc_* (executar em ordem)
+  migrations/       # SQLs bc_* + 011 profiles (executar em ordem)
 public/
   icons/
 ```
@@ -107,8 +120,10 @@ public/
 ## Escopo
 
 - Marketplace de anúncios com feed público e operações autenticadas.
+- Favoritos (`/favoritos`) e chat (`/chat`, `/chat/[id]`) para usuários logados.
+- Chat: texto e imagens, Realtime, uma thread por anúncio + comprador; nas telas de chat a barra de localização/notificações (`HomeTopBar`) fica oculta.
 - Sem autenticação própria — login delegado ao provedor central (`AUTH_LOGIN_URL`).
-- Tabelas Supabase próprias: prefixo `bc_`.
+- Tabelas Supabase próprias: prefixo `bc_`. Leitura de `profiles` de terceiros: apenas campos públicos (migration `011`).
 
 ## Testes locais
 

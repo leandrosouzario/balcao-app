@@ -10,6 +10,8 @@ alwaysApply: true
 - Rotas protegidas usam `requireUser()` de `src/lib/auth.ts`.
 - Redirect de auth: usar `buildLoginRedirectUrl()` de `src/lib/auth-redirect.ts` — gera URL com `next` absoluto.
 - Tabelas Supabase próprias: prefixo `bc_`. Não criar tabelas `profiles` nem de outras apps.
+- Leitura de `profiles` de terceiros: usar só `PUBLIC_PROFILE_FIELDS` (`src/lib/profile.ts`); migration `011` no banco.
+- Rotas `/chat` e `/chat/[id]`: `PublicShell` com `showTopBar={false}`.
 - `NEXT_PUBLIC_APP_ID` = `balcao-app` — não alterar.
 - Porta local: **3030**.
 - Imports com alias `@/`; Server Components por padrão.

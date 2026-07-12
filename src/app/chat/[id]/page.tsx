@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { PublicShell } from '@/components/layout/PublicShell'
 import { ChatThreadClient } from '@/components/chat/ChatThreadClient'
+import { resolveProfileDisplayName } from '@/features/chat/display-name'
 import { requireUser } from '@/lib/auth'
 import {
   getConversationMessages,
@@ -20,7 +21,7 @@ export default async function ChatThreadPage({ params }: ChatThreadPageProps) {
     notFound()
   }
 
-  const { conversation, listing } = data
+  const { conversation, listing, otherParticipant } = data
 
   if (conversation.buyer_id !== user.id && conversation.seller_id !== user.id) {
     notFound()
@@ -29,7 +30,7 @@ export default async function ChatThreadPage({ params }: ChatThreadPageProps) {
   const messages = await getConversationMessages(id)
 
   return (
-    <PublicShell>
+    <PublicShell showTopBar={false}>
       <div className="mx-auto max-w-lg">
         <ChatThreadClient
           conversationId={conversation.id}
@@ -42,6 +43,11 @@ export default async function ChatThreadPage({ params }: ChatThreadPageProps) {
           }}
           initialMessages={messages}
           currentUserId={user.id}
+          otherParticipant={{
+            displayName: resolveProfileDisplayName(otherParticipant),
+            avatarUrl: otherParticipant.avatar_url,
+            memberSince: otherParticipant.created_at,
+          }}
         />
       </div>
     </PublicShell>

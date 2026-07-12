@@ -9,11 +9,13 @@ import { ChatProvider } from '@/components/chat/ChatProvider'
 type PublicShellProps = {
   children: React.ReactNode
   showBottomNav?: boolean
+  showTopBar?: boolean
 }
 
 export function PublicShell({
   children,
   showBottomNav = true,
+  showTopBar = true,
 }: PublicShellProps) {
   return (
     <ListingFormGuardProvider>
@@ -21,11 +23,15 @@ export function PublicShell({
         <ChatProvider>
         <ListingOverlayProvider>
         <div className="min-h-dvh bg-surface">
-        <Suspense fallback={<div className="h-[57px] border-b border-surface-border" />}>
-          <HomeTopBar />
-        </Suspense>
+        {showTopBar ? (
+          <Suspense fallback={<div className="h-[57px] border-b border-surface-border" />}>
+            <HomeTopBar />
+          </Suspense>
+        ) : null}
         <div
-          className={`mx-auto max-w-6xl px-4 pt-4 ${
+          className={`mx-auto max-w-6xl px-4 ${
+            showTopBar ? 'pt-4' : 'pt-2'
+          } ${
             showBottomNav
               ? 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]'
               : 'pb-[calc(1.5rem+env(safe-area-inset-bottom))]'
